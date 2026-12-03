@@ -12,7 +12,8 @@
         "ssr": "node bootstrap/ssr/app.js",
         "types:check": "vue-tsc --noEmit",
         "check": "vp check",
-        "check:fix": "vp check --fix"
+        "check:fix": "vp check --fix",
+        "load-test": "node --env-file=.env scripts/load-test.mjs"
     },
     "dependencies": {
         "@inertiajs/vite": "^3.8.0",
