@@ -2,5 +2,8 @@ pub mod admin;
 pub mod auth;
 pub mod blog;
 pub mod home;
+pub mod play;
 pub mod posts;
+pub mod users;
+pub mod votes;
 pub mod welcome;
