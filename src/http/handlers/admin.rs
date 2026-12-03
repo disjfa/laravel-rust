@@ -3,7 +3,6 @@ use laravel::prelude::*;
 
 use crate::models::{Post, User};
 
-#[laravel::auth::page(home)]
 pub async fn dashboard(Authenticated(user): Authenticated<User>) -> laravel::Result<Page> {
     let posts = Post::query().filter(Post::user_id.eq(user.id)).get().await?;
 

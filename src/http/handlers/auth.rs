@@ -5,8 +5,8 @@ use laravel::prelude::*;
 use laravel::rate_limit::{self, Limit};
 use laravel::validation::ValidRequest;
 
-use crate::http::handlers::admin;
-use crate::models::User;
+use crate::http::handlers::{admin, play};
+use crate::models::{Role, User};
 
 #[laravel::input]
 #[validate(anyone)]
@@ -32,18 +32,25 @@ pub async fn login(auth: Auth<User>, login: ValidRequest<Login>) -> laravel::Res
 
     rate_limit::check(&key, limit).await??;
 
-    if let Err(error) = auth
+    let user = match auth
         .attempt(&login.email, &login.password)
         .remember(login.remember)
         .await
     {
-        rate_limit::hit(&key, limit).await?;
-        return Err(error);
-    }
+        Ok(user) => user,
+        Err(error) => {
+            rate_limit::hit(&key, limit).await?;
+            return Err(error);
+        }
+    };
 
     rate_limit::clear(&key).await?;
 
-    Ok(Redirect::intended(admin::dashboard, ()))
+    if user.has_role(Role::ADMIN).await? {
+        Ok(Redirect::intended(admin::dashboard, ()))
+    } else {
+        Ok(Redirect::intended(play::create, ()))
+    }
 }
 
 pub async fn logout(auth: Auth<User>, inertia: Inertia) -> laravel::Result<Redirect> {

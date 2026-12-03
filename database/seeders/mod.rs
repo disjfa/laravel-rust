@@ -1,7 +1,7 @@
 use laravel::db::seeder;
 use laravel::model::create;
 
-use crate::models::{Post, User};
+use crate::models::{Post, Role, User};
 
 #[seeder(default, without_events)]
 pub async fn database() -> laravel::Result<()> {
@@ -15,6 +15,21 @@ pub async fn database() -> laravel::Result<()> {
         }),
     )
     .await?;
+
+    user.assign_role(Role::ADMIN).await?;
+
+    for number in 1..=5 {
+        User::first_or_create(
+            User::email.eq(format!("voter{number}@example.com")),
+            create!(User {
+                name: format!("Voter {number}"),
+                email_verified_at: laravel::now(),
+                password: "password",
+                ..
+            }),
+        )
+        .await?;
+    }
 
     if Post::query().filter(Post::user_id.eq(user.id)).count().await? == 0 {
         create!([
